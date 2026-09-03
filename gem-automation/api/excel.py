@@ -1,18 +1,22 @@
 from pathlib import Path
+from datetime import datetime
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment
 
 
-OUTPUT_FILE = Path(
-    "data/output.xlsx"
-)
+def get_output_filename():
+    """Generate timestamp-based filename to avoid permission conflicts"""
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    return Path(f"data/output_{timestamp}.xlsx")
 
 
 def save_profile_to_excel(
     profile: dict
 ):
 
+    OUTPUT_FILE = get_output_filename()
+    
     OUTPUT_FILE.parent.mkdir(
         parents=True,
         exist_ok=True

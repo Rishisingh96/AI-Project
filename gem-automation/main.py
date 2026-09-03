@@ -43,23 +43,39 @@ def send_profile_to_api(
     profile: dict
 ):
 
-    response = requests.post(
-        API_URL,
-        json=profile,
-        timeout=30
-    )
+    try:
+        response = requests.post(
+            API_URL,
+            json=profile,
+            timeout=30
+        )
 
-    response.raise_for_status()
+        response.raise_for_status()
 
-    result = response.json()
+        result = response.json()
 
-    print(
-        "\nAPI Response:"
-    )
+        print(
+            "\nAPI Response:"
+        )
 
-    print(result)
+        print(result)
 
-    return result
+        return result
+        
+    except requests.exceptions.ConnectionError:
+        print("\nERROR: API server not running. Start API server with: uvicorn api.main:app --reload --host 127.0.0.1 --port 8000")
+        print("Profile data extracted but not saved to API. Browser will continue monitoring.")
+        return None
+        
+    except requests.exceptions.HTTPError as e:
+        print(f"\nERROR: API returned error: {e}")
+        print("Profile data extracted but not saved to API. Browser will continue monitoring.")
+        return None
+        
+    except Exception as e:
+        print(f"\nERROR: Unexpected error sending to API: {e}")
+        print("Profile data extracted but not saved to API. Browser will continue monitoring.")
+        return None
 
 
 def main():
@@ -129,12 +145,11 @@ def main():
             if not login_success:
 
                 print(
-                    "Login failed."
+                    "Login failed. Browser will remain open for manual login."
                 )
 
-                context.close()
-
-                return
+                # Don't close browser - let user try manually
+                print("Please login manually in the browser. Monitoring will continue...")
 
             print(
                 "Login successful."
@@ -161,35 +176,67 @@ def main():
         # --------------------------------
 
         print(
-            "\nMonitoring started..."
+            "\nMonitoring started... (Press Ctrl+C to stop)"
         )
 
-        while True:
+        max_relogin_attempts = 3
 
-            page.wait_for_timeout(
-                60_000
-            )
+        try:
+            while True:
 
-            print(
-                "Checking SSC session..."
-            )
-
-            if not is_logged_in(page):
-
-                print(
-                    "Session expired/logged out."
+                page.wait_for_timeout(
+                    60_000
                 )
 
-                # Yahan future me
-                # re-login handling karenge.
+                print(
+                    "Checking SSC session..."
+                )
 
-                break
+                if not is_logged_in(page):
 
-            print(
-                "Session active."
-            )
+                    print(
+                        "Session expired/logged out."
+                    )
 
-        context.close()
+                    # Automatic re-login
+                    print("Attempting automatic re-login...")
+
+                    for attempt in range(max_relogin_attempts):
+                        print(f"Re-login attempt {attempt + 1}/{max_relogin_attempts}")
+
+                        login_success = ssc_login(
+                            page,
+                            LOGIN_USERNAME,
+                            LOGIN_PASSWORD
+                        )
+
+                        if login_success:
+                            print("Re-login successful!")
+                            
+                            # Re-extract profile after re-login
+                            profile = extract_profile(page)
+                            send_profile_to_api(profile)
+                            
+                            break
+                        else:
+                            print(f"Re-login attempt {attempt + 1} failed.")
+                            
+                            if attempt < max_relogin_attempts - 1:
+                                page.wait_for_timeout(5000)
+                    else:
+                        print("Max re-login attempts reached. Browser will remain open. Please login manually.")
+                        # Don't break - keep monitoring for manual login
+
+                print(
+                    "Session active."
+                )
+                
+        except KeyboardInterrupt:
+            print("\nMonitoring stopped by user. Browser will remain open.")
+            print("Close the browser window manually when done.")
+            
+            # Keep browser open - don't close context
+            return
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from api.models import Profile
 from api.excel import save_profile_to_excel
+from api.json_store import save_profile_to_json
 
 
 app = FastAPI(
@@ -23,14 +24,31 @@ def create_profile(profile: Profile):
 
     profile_data = profile.model_dump()
 
+    # -----------------------------
+    # Save JSON
+    # -----------------------------
+
+    json_file = save_profile_to_json(
+        profile_data
+    )
+
+    # -----------------------------
+    # Save Excel
+    # -----------------------------
+
     excel_file = save_profile_to_excel(
         profile_data
     )
+
+    # -----------------------------
+    # API Response
+    # -----------------------------
 
     return {
         "success": True,
         "message": "Profile saved successfully",
         "data": profile_data,
+        "json_file": json_file,
         "excel_file": excel_file
     }
 
