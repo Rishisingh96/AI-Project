@@ -118,6 +118,7 @@ artifacts/
 # =========================
 .cache/
 huggingface/
+huggingface_cache/
 transformers_cache/
 
 # Large ML model files
@@ -127,6 +128,9 @@ transformers_cache/
 *.onnx
 *.h5
 *.joblib
+*.safetensors
+*.bin
+*.gguf
 
 # =========================
 # Local Configuration
@@ -150,10 +154,13 @@ celerybeat.pid
 # Text / Markdown Files
 # =========================
 *.txt
-*.md
 
 # =========================
 # Misc
 # =========================
 *.bak
 *.orig
+
+# Notes and YouTube Contant
+Notes
+YouTube Contant
