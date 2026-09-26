@@ -1,0 +1,42 @@
+[
+    {
+        "role": "human",
+        "content": "mera name Rishi singh hai"
+    },
+    {
+        "role": "ai",
+        "content": "नमस्ते ऋषि सिंह जी! आपसे मिलकर अच्छा लगा। आज मैं आपकी क्या सहायता कर सकता हूँ?"
+    },
+    {
+        "role": "human",
+        "content": "Meri customer ID CUST-786 hai."
+    },
+    {
+        "role": "ai",
+        "content": "धन्यवाद ऋषि जी, मैंने आपकी Customer ID (**CUST-786**) नोट कर ली है। \n\nबताइए, आज मैं आपकी क्या मदद कर सकता हूँ?"
+    },
+    {
+        "role": "human",
+        "content": "mera name kya hai"
+    },
+    {
+        "role": "ai",
+        "content": "आपका नाम **ऋषि सिंह (Rishi Singh)** है।"
+    },
+    {
+        "role": "human",
+        "content": "mera name kya hai"
+    },
+    {
+        "role": "ai",
+        "content": "आपका नाम **ऋषि सिंह (Rishi Singh)** है।"
+    },
+    {
+        "role": "human",
+        "content": "meri id"
+    },
+    {
+        "role": "ai",
+        "content": "आपकी Customer ID **CUST-786** है।"
+    }
+]
