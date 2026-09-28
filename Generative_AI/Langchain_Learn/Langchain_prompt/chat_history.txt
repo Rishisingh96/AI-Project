@@ -1,0 +1,8 @@
+HumanMessage(content="Hi, I need help with my recent order.")
+AIMessage(content="Hello! I'd be happy to help. Can you please provide your order number?")
+HumanMessage(content="Sure, my order number is #67890.")
+AIMessage(content="Thank you! I can see your order #67890 for a laptop backpack. How can I assist you today?")
+HumanMessage(content="I received the wrong color. I ordered blue but got black.")
+AIMessage(content="I apologize for the mistake. I can help you with an exchange for the correct color. Would you like me to process that?")
+HumanMessage(content="Yes, please. How long will the exchange take?")
+AIMessage(content="Once we receive your return, the exchange typically takes 5-7 business days to process and ship the correct item.")

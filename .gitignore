@@ -153,7 +153,7 @@ celerybeat.pid
 # =========================
 # Text / Markdown Files
 # =========================
-*.txt
+# *.txt (removed to allow .txt files)
 
 # =========================
 # Misc

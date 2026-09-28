@@ -33,7 +33,110 @@ person: Person = {
 
 ### Using TypedDict with LangChain
 
-#### Example 1: Simple Person Extraction
+#### Example 1: Basic TypedDict Usage (Without LangChain)
+```python
+from typing import TypedDict
+
+class Person(TypedDict):
+    name: str
+    age: int
+
+# Create a person dictionary following the structure
+new_person: Person = {
+    'name': 'rishi',
+    'age': 35
+}
+
+print(new_person)
+# Output: {'name': 'rishi', 'age': 35}
+```
+
+**Explanation:**
+- `TypedDict` allows you to define dictionary structures with specific key-value types
+- It provides type hints for better IDE support and type checking
+- The `: Person` annotation tells Python that this dictionary should follow the Person structure
+- This is basic Python typing - not yet using LangChain
+
+#### Example 2: TypedDict with LangChain - Product Review Analysis
+```python
+from langchain_google_genai import ChatGoogleGenerativeAI
+from dotenv import load_dotenv
+from typing import TypedDict
+
+load_dotenv()
+
+# Define the structure for the output
+class ProductReview(TypedDict):
+    product_name: str
+    rating: str
+    pros: list[str]
+    cons: list[str]
+    key_features: list[str]
+    overall_sentiment: str
+
+model = ChatGoogleGenerativeAI(
+    model="gemini-3.8-flash",
+    temperature=0.7
+)
+
+# Create a structured output model
+structured_model = model.with_structured_output(ProductReview)
+
+# The review text
+review_text = """I recently upgraded to the Samsung Galaxy S24 Ultra, and I must say, it's an absolute powerhouse! The Snapdragon 8 Gen 3 processor makes everything lightning fast-whether I'm gaming, multitasking, or editing photos. The 5000mAh battery easily lasts a full day even with heavy use, and the 45W fast charging is a lifesaver.
+The S-Pen integration is a great touch for note-taking and quick sketches, though I don't use it often. What really blew me away is the 200MP camera-the night mode is stunning, capturing crisp, vibrant images even in low light. Zooming up to 100x actually works well for distant objects, but anything beyond 30x loses quality.
+However, the weight and size make it a bit uncomfortable for one-handed use. Also, Samsung's One UI still comes with bloatware-why do I need five different Samsung apps for things Google already provides? The $1,300 price tag is also a hard pill to swallow.
+Pros:
+Insanely powerful processor (great for gaming and productivity)
+Stunning 200MP camera with incredible zoom capabilities
+Long battery life with fast charging
+S-Pen support is unique and useful
+Cons:
+Bulky and heavy-not great for one-handed use
+Bloatware still exists in One UI
+Expensive compared to competitors"""
+
+result = structured_model.invoke(review_text)
+
+print("Structured Output:")
+print(result)
+```
+
+**Output:**
+```python
+{
+    'product_name': 'Samsung Galaxy S24 Ultra',
+    'rating': 'Not specified',
+    'pros': [
+        'Insanely powerful processor (great for gaming and productivity)',
+        'Stunning 200MP camera with incredible zoom capabilities',
+        'Long battery life with fast charging',
+        'S-Pen support is unique and useful'
+    ],
+    'cons': [
+        'Bulky and heavy-not great for one-handed use',
+        'Bloatware still exists in One UI',
+        'Expensive compared to competitors'
+    ],
+    'key_features': [
+        'Snapdragon 8 Gen 3 processor',
+        '5000mAh battery',
+        '45W fast charging',
+        'S-Pen integration',
+        '200MP camera with night mode and up to 100x zoom'
+    ],
+    'overall_sentiment': 'Positive'
+}
+```
+
+**Explanation:**
+- `ProductReview` TypedDict defines the expected structure of the LLM's response
+- `model.with_structured_output(ProductReview)` tells the LLM to return data in this specific format
+- The LLM automatically extracts information from the unstructured review text and organizes it according to the schema
+- Each field type (str, list[str]) is enforced by the structure
+- This converts free-form text into structured, type-safe data
+
+#### Example 3: Simple Person Extraction
 ```python
 from typing import TypedDict
 from langchain_openai import ChatOpenAI
@@ -53,7 +156,91 @@ print(result)
 # Output: {'name': 'John', 'age': 25, 'email': 'john@example.com'}
 ```
 
-#### Example 2: Product Information Extraction
+#### Example 3: TypedDict with Annotated - Enhanced Field Descriptions
+```python
+from langchain_google_genai import ChatGoogleGenerativeAI
+from dotenv import load_dotenv
+from typing import TypedDict, Annotated, Optional
+
+load_dotenv()
+
+model = ChatGoogleGenerativeAI(
+    model="gemini-3.8-flash",
+    temperature=0.7
+)
+
+# schema with Annotated for better descriptions
+class Review(TypedDict):
+    key_themes: Annotated[list[str], "Write down all the key themes discussed in the review in a list"]
+    summary: Annotated[str, "A brief summary of the review"]
+    sentiment: Annotated[str, "Return sentiment of the review either negative, positive or neutral"]
+    pros: Annotated[Optional[list[str]], "Write down all the pros inside a list"]
+    cons: Annotated[Optional[list[str]], "Write down all the cons inside a list"]
+
+structured_model = model.with_structured_output(Review)
+
+review_text = """I recently upgraded to the Samsung Galaxy S24 Ultra, and I must say, it's an absolute powerhouse! The Snapdragon 8 Gen 3 processor makes everything lightning fast-whether I'm gaming, multitasking, or editing photos. The 5000mAh battery easily lasts a full day even with heavy use, and the 45W fast charging is a lifesaver.
+
+Pros:
+Insanely powerful processor (great for gaming and productivity)
+Stunning 200MP camera with incredible zoom capabilities
+Long battery life with fast charging
+S-Pen support is unique and useful
+
+Cons:
+Bulky and heavy-not great for one-handed use
+Bloatware still exists in One UI
+Expensive compared to competitors
+
+Review by Nitish Singh"""
+
+result = structured_model.invoke(review_text)
+
+print("Structured Output:")
+print(result)
+```
+
+**Output:**
+```python
+{
+    'key_themes': [
+        'Performance',
+        'Battery and Charging',
+        'Camera Quality',
+        'Form Factor',
+        'Price',
+        'Software'
+    ],
+    'summary': 'Nitish Singh reviews the Samsung Galaxy S24 Ultra, praising its powerful Snapdragon 8 Gen 3 performance, long-lasting battery, fast charging, and advanced camera, while noting drawbacks regarding its bulky size, software bloatware, and high price tag.',
+    'sentiment': 'Positive',
+    'pros': [
+        'Insanely powerful processor (great for gaming and productivity)',
+        'Stunning 200MP camera with incredible zoom capabilities',
+        'Long battery life with fast charging',
+        'S-Pen support is unique and useful'
+    ],
+    'cons': [
+        'Bulky and heavy-not great for one-handed use',
+        'Bloatware still exists in One UI',
+        'Expensive compared to competitors'
+    ]
+}
+```
+
+**Explanation:**
+- `Annotated[list[str], "description"]` adds metadata/descriptions to field types
+- The descriptions help the LLM better understand what each field should contain
+- `Optional[list[str]]` makes fields optional - they may or may not be present in the output
+- `Annotated` provides better guidance to the LLM than plain type hints
+- This results in more accurate and consistent structured outputs
+- The descriptions act as instructions to the LLM about how to populate each field
+
+**Key Difference from Basic TypedDict:**
+- Basic TypedDict: Only defines types (str, int, list[str])
+- Annotated TypedDict: Defines types + provides descriptions/guidance to the LLM
+- Annotated approach typically gives better results because the LLM has clearer instructions
+
+#### Example 4: Product Information Extraction
 ```python
 from typing import TypedDict, List, Optional
 
@@ -429,26 +616,118 @@ print(result)
 
 ---
 
+## TypedDict vs TypedDict + Annotated: Key Differences
+
+### Basic TypedDict
+```python
+class Review(TypedDict):
+    pros: list[str]
+    cons: list[str]
+    sentiment: str
+```
+
+**Characteristics:**
+- Only defines data types
+- No guidance to the LLM about what to extract
+- LLM must infer meaning from field names
+- Simple and minimal syntax
+- Good for self-explanatory field names
+
+### TypedDict + Annotated
+```python
+class Review(TypedDict):
+    pros: Annotated[list[str], "Write down all the pros inside a list"]
+    cons: Annotated[list[str], "Write down all the cons inside a list"]
+    sentiment: Annotated[str, "Return sentiment of the review either negative, positive or neutral"]
+```
+
+**Characteristics:**
+- Defines data types + provides descriptions
+- Explicit instructions to the LLM
+- Better control over output quality
+- Slightly more verbose syntax
+- Recommended for complex or ambiguous fields
+
+### When to Choose Which
+
+| Scenario | Recommended Approach | Reason |
+|----------|---------------------|--------|
+| Simple field names like `name`, `age`, `email` | Basic TypedDict | Field names are self-explanatory |
+| Complex concepts like `key_themes`, `overall_sentiment` | TypedDict + Annotated | LLM needs guidance on what to extract |
+| Enum-like fields with specific values | TypedDict + Annotated | Can specify allowed values in description |
+| Optional fields | TypedDict + Annotated | Can explain when field should be present |
+| Quick prototyping | Basic TypedDict | Faster to write |
+| Production accuracy needed | TypedDict + Annotated | Better output consistency |
+
+### Real-World Example Comparison
+
+**Same Review Text with Both Approaches:**
+
+```python
+review_text = "Great product, fast shipping, but expensive"
+```
+
+**Basic TypedDict Output:**
+```python
+{
+    'pros': ['Great product', 'fast shipping'],
+    'cons': ['expensive'],
+    'sentiment': 'mixed'  # Might be inconsistent
+}
+```
+
+**TypedDict + Annotated Output:**
+```python
+{
+    'pros': ['Great product', 'fast shipping'],
+    'cons': ['expensive'],
+    'sentiment': 'positive'  # More consistent due to clear instruction
+}
+```
+
+The `Annotated` version explicitly tells the LLM to choose from "negative, positive or neutral", leading to more consistent results.
+
+---
+
 ## Comparison of Three Approaches
 
-| Feature | TypedDict | Pydantic | JSON Schema |
-|---------|-----------|----------|-------------|
-| **Type Safety** | ✅ Static only | ✅ Static + Runtime | ❌ None |
-| **Runtime Validation** | ❌ No | ✅ Yes | ⚠️ Requires library |
-| **IDE Support** | ✅ Good | ✅ Excellent | ❌ Limited |
-| **Learning Curve** | ✅ Easy | ⚠️ Medium | ⚠️ Medium-Hard |
-| **Flexibility** | ✅ High | ✅ High | ✅ High |
-| **Dependencies** | ✅ None | ⚠️ Pydantic | ⚠️ Validation lib |
-| **Custom Validation** | ❌ No | ✅ Yes | ✅ Yes |
-| **Default Values** | ❌ No | ✅ Yes | ✅ Yes |
-| **Nested Structures** | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Language Portability** | ❌ Python only | ❌ Python only | ✅ Any language |
+| Feature | TypedDict | TypedDict + Annotated | Pydantic | JSON Schema |
+|---------|-----------|---------------------|----------|-------------|
+| **Type Safety** | ✅ Static only | ✅ Static only | ✅ Static + Runtime | ❌ None |
+| **Runtime Validation** | ❌ No | ❌ No | ✅ Yes | ⚠️ Requires library |
+| **IDE Support** | ✅ Good | ✅ Good | ✅ Excellent | ❌ Limited |
+| **Learning Curve** | ✅ Easy | ✅ Easy | ⚠️ Medium | ⚠️ Medium-Hard |
+| **Flexibility** | ✅ High | ✅ High | ✅ High | ✅ High |
+| **Dependencies** | ✅ None | ✅ None | ⚠️ Pydantic | ⚠️ Validation lib |
+| **Field Descriptions** | ❌ No | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Custom Validation** | ❌ No | ❌ No | ✅ Yes | ✅ Yes |
+| **Default Values** | ❌ No | ❌ No | ✅ Yes | ✅ Yes |
+| **Nested Structures** | ✅ Yes | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Language Portability** | ❌ Python only | ❌ Python only | ❌ Python only | ✅ Any language |
+| **LLM Guidance** | ⚠️ Basic | ✅ Enhanced | ✅ Excellent | ✅ Good |
 
 ---
 
 ## When to Use Each Approach
 
-### Use TypedDict When:
+### Use Basic TypedDict When:
+- You need simple type hints
+- The field names are self-explanatory
+- You don't need detailed LLM guidance
+- You want minimal dependencies
+- You're working in a Python-only environment
+- You want quick prototyping
+
+### Use TypedDict + Annotated When:
+- You want to provide clear descriptions to the LLM
+- Field names might be ambiguous
+- You need better structured output accuracy
+- You want to guide the LLM on how to populate fields
+- You need optional fields with clear instructions
+- You want better results without Pydantic complexity
+- You're working with Google Gemini models (which work well with Annotated)
+
+### Use Pydantic When:
 - You need simple type hints
 - You don't need runtime validation
 - You want minimal dependencies
@@ -462,6 +741,7 @@ print(result)
 - You want detailed error messages
 - You're building production applications
 - You need nested models with validation
+- You want field constraints (min/max values, patterns)
 
 ### Use JSON Schema When:
 - You need language-agnostic schemas

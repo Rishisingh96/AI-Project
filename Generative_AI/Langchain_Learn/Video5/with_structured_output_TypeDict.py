@@ -14,7 +14,7 @@ class ProductReview(TypedDict):
     overall_sentiment: str
 
 model = ChatGoogleGenerativeAI(
-    model="gemini-2.0-flash-exp",
+    model="gemini-3.8-flash",
     temperature=0.7
 )
 
@@ -39,3 +39,23 @@ result = structured_model.invoke(review_text)
 
 print("Structured Output:")
 print(result)
+
+
+
+# """ 
+# {'product_name': 'Samsung Galaxy S24 Ultra', 
+#  'rating': 'Not specified', 
+#  'pros': ['Insanely powerful processor (great for gaming and productivity)', 
+#           'Stunning 200MP camera with incredible zoom capabilities', 
+#           'Long battery life with fast charging', 
+#           'S-Pen support is unique and useful'], 
+#  'cons': ['Bulky and heavy-not great for one-handed use', 
+#           'Bloatware still exists in One UI', 
+#           'Expensive compared to competitors'], 
+#  'key_features': ['Snapdragon 8 Gen 3 processor', 
+#                   '5000mAh battery', 
+#                   '45W fast charging', 
+#                   'S-Pen integration', 
+#                   '200MP camera with night mode and up to 100x zoom'], 
+#  'overall_sentiment': 'Positive'}
+# """
